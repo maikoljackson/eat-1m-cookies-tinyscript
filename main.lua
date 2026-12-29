@@ -33,7 +33,7 @@ end
 local isLobby = workspace:FindFirstChild("Lobby") and workspace.Lobby:FindFirstChild("Bays") ~= nil
 local isMatch = workspace:FindFirstChild("PileCookies") ~= nil
 
-local frameHeight = isMatch and 428 or 295
+local frameHeight = isMatch and 462 or 330
 local frame = Instance.new("Frame", gui)
 frame.Size = UDim2.fromOffset(276, frameHeight)
 frame.Position = UDim2.new(0.02, 0, 0.25, 0)
@@ -67,8 +67,55 @@ closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 12
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
 
-local function makeBtn(text, x, y, w, h)
-    local b = Instance.new("TextButton", frame)
+-- Tab Bar (Main | pls check)
+local tabBar = Instance.new("Frame", frame)
+tabBar.Size = UDim2.new(1, -20, 0, 26)
+tabBar.Position = UDim2.fromOffset(10, 32)
+tabBar.BackgroundTransparency = 1
+
+local tabMainBtn = Instance.new("TextButton", tabBar)
+tabMainBtn.Position = UDim2.fromOffset(0, 0)
+tabMainBtn.Size = UDim2.fromOffset(124, 24)
+tabMainBtn.Text = "Main"
+tabMainBtn.Font = Enum.Font.GothamBold
+tabMainBtn.TextSize = 11
+tabMainBtn.TextColor3 = Color3.new(1, 1, 1)
+tabMainBtn.BorderSizePixel = 0
+Instance.new("UICorner", tabMainBtn).CornerRadius = UDim.new(0, 6)
+
+local tabCheckBtn = Instance.new("TextButton", tabBar)
+tabCheckBtn.Position = UDim2.fromOffset(132, 0)
+tabCheckBtn.Size = UDim2.fromOffset(124, 24)
+tabCheckBtn.Text = "pls check"
+tabCheckBtn.Font = Enum.Font.GothamBold
+tabCheckBtn.TextSize = 11
+tabCheckBtn.TextColor3 = Color3.new(1, 1, 1)
+tabCheckBtn.BorderSizePixel = 0
+Instance.new("UICorner", tabCheckBtn).CornerRadius = UDim.new(0, 6)
+
+local mainPage = Instance.new("Frame", frame)
+mainPage.Size = UDim2.new(1, 0, 1, -100)
+mainPage.Position = UDim2.fromOffset(0, 30)
+mainPage.BackgroundTransparency = 1
+
+local checkPage = Instance.new("Frame", frame)
+checkPage.Size = UDim2.new(1, -20, 1, -106)
+checkPage.Position = UDim2.fromOffset(10, 64)
+checkPage.BackgroundTransparency = 1
+checkPage.Visible = false
+
+local function switchTab(which)
+    mainPage.Visible = (which == "main")
+    checkPage.Visible = (which == "check")
+    tabMainBtn.BackgroundColor3 = (which == "main") and Color3.fromRGB(65, 130, 255) or Color3.fromRGB(34, 38, 50)
+    tabCheckBtn.BackgroundColor3 = (which == "check") and Color3.fromRGB(65, 130, 255) or Color3.fromRGB(34, 38, 50)
+end
+tabMainBtn.MouseButton1Click:Connect(function() switchTab("main") end)
+tabCheckBtn.MouseButton1Click:Connect(function() switchTab("check") end)
+switchTab("main")
+
+local function makeBtn(text, x, y, w, h, parent)
+    local b = Instance.new("TextButton", parent or mainPage)
     b.Position = UDim2.fromOffset(x, y)
     b.Size = UDim2.fromOffset(w, h)
     b.Text = text
@@ -81,8 +128,43 @@ local function makeBtn(text, x, y, w, h)
     return b
 end
 
+-- pls check page
+local checkMsg = Instance.new("TextLabel", checkPage)
+checkMsg.Size = UDim2.new(1, 0, 0, 56)
+checkMsg.Position = UDim2.fromOffset(0, 0)
+checkMsg.BackgroundTransparency = 1
+checkMsg.Text = "Everybody can buy their own custom script by DMing me on Discord! Click any link below to copy:"
+checkMsg.TextColor3 = Color3.fromRGB(235, 240, 250)
+checkMsg.Font = Enum.Font.GothamSemibold
+checkMsg.TextSize = 11
+checkMsg.TextWrapped = true
+checkMsg.TextXAlignment = Enum.TextXAlignment.Left
+checkMsg.TextYAlignment = Enum.TextYAlignment.Top
+
+local function makeCopyLink(label, url, y)
+    local b = makeBtn(label .. ": " .. url, 0, y, 256, 34, checkPage)
+    b.BackgroundColor3 = Color3.fromRGB(32, 38, 52)
+    b.TextColor3 = Color3.fromRGB(130, 195, 255)
+    b.TextSize = 10
+    b.MouseButton1Click:Connect(function()
+        if type(setclipboard) == "function" then
+            pcall(setclipboard, url)
+            b.Text = "Copied: " .. url
+            task.delay(2, function()
+                if b and b.Parent then
+                    b.Text = label .. ": " .. url
+                end
+            end)
+        end
+    end)
+end
+
+makeCopyLink("Website", "https://tinyscript.xyz/", 64)
+makeCopyLink("Discord", "https://tinyscript.xyz/verify", 104)
+makeCopyLink("Custom Service", "https://tinyscript.xyz/verify#/services", 144)
+
 -- Sponsor Banner
-local sponsorBtn = makeBtn("Sponsored by tinyscript.xyz (Copy Link)", 10, frameHeight - 34, 256, 26)
+local sponsorBtn = makeBtn("Sponsored by tinyscript.xyz (Copy Link)", 10, frameHeight - 34, 256, 26, frame)
 sponsorBtn.BackgroundColor3 = Color3.fromRGB(30, 34, 46)
 sponsorBtn.TextColor3 = Color3.fromRGB(130, 195, 255)
 sponsorBtn.Font = Enum.Font.GothamBold
@@ -117,7 +199,7 @@ if isLobby and not isMatch then
         diffBtns[d] = makeBtn(d, 10 + col * 133, 76 + row * 34, 123, 28)
     end
 
-    local statusLbl = Instance.new("TextLabel", frame)
+    local statusLbl = Instance.new("TextLabel", mainPage)
     statusLbl.Size = UDim2.new(1, -20, 0, 42)
     statusLbl.Position = UDim2.fromOffset(10, 148)
     statusLbl.BackgroundTransparency = 1
@@ -262,7 +344,7 @@ local buyBtn = makeBtn("AUTO-BUY TOOLS: ON", 10, 206, 256, 28)
 local questBtn = makeBtn("AUTO QUEST: ON", 10, 240, 256, 28)
 local codesBtn = makeBtn("REDEEM ALL CODES", 10, 274, 256, 28)
 
-local statusLbl = Instance.new("TextLabel", frame)
+local statusLbl = Instance.new("TextLabel", mainPage)
 statusLbl.Size = UDim2.new(1, -20, 0, 76)
 statusLbl.Position = UDim2.fromOffset(10, 310)
 statusLbl.BackgroundTransparency = 1
